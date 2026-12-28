@@ -93,3 +93,6 @@ body{background:var(--bg);font-weight:400}
   bottom:calc(82px + var(--host-badge-space));
  }
 }
+
+/* Original FitMind avatar: brand mark only; user profile initials remain unchanged. */
+.brand-avatar{display:block;object-fit:contain;flex:none;border-radius:11px}.logo .brand-avatar{width:39px;height:39px;border-radius:13px}.auth-logo .brand-avatar{width:38px;height:38px}.startup-logo{overflow:hidden;background:transparent}.startup-logo .brand-avatar{width:100%;height:100%;border-radius:inherit}

@@ -7,8 +7,8 @@ const crypto = require('crypto');
 const root = __dirname;
 const databasePath = process.env.FITMIND_DB_PATH ? path.resolve(process.env.FITMIND_DB_PATH) : path.join(root, 'fitmind-db.json');
 const sessions = new Map();
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
-const publicFiles = new Set(['index.html', 'app-fixed.js', 'recovery-engine.js', 'style.css', 'style-refinements.css', 'style-mobile-v2.css', 'bootstrap.js']);
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const publicFiles = new Set(['index.html', 'app-fixed.js', 'recovery-engine.js', 'style.css', 'style-refinements.css', 'style-mobile-v2.css', 'bootstrap.js', 'fitmind-avatar.svg', 'favicon.png', 'apple-touch-icon.png']);
 const coachDailyLimit = Math.max(1, Math.min(20, Number(process.env.COACH_DAILY_LIMIT) || 3));
 const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
@@ -131,7 +131,7 @@ function serveFile(req, res) {
   const filename = requestPath.startsWith('/') ? requestPath.slice(1) : requestPath;
   if (!publicFiles.has(filename)) return res.writeHead(404, securityHeaders).end('Not found');
   const file = path.join(root, filename);
-  fs.readFile(file, (error, data) => { if (error) return res.writeHead(404, securityHeaders).end('Not found'); res.writeHead(200, { 'Content-Type': `${types[path.extname(file)]}; charset=utf-8`, 'Cache-Control': 'no-store, max-age=0', ...securityHeaders }); res.end(req.method === 'HEAD' ? undefined : data); });
+  fs.readFile(file, (error, data) => { if (error) return res.writeHead(404, securityHeaders).end('Not found'); res.writeHead(200, { 'Content-Type': types[path.extname(file)] + (path.extname(file)==='.png' ? '' : '; charset=utf-8'), 'Cache-Control': 'no-store, max-age=0', ...securityHeaders }); res.end(req.method === 'HEAD' ? undefined : data); });
 }
 
 const handler = async (req, res) => {

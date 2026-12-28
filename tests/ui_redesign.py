@@ -46,7 +46,7 @@ def screenshot(p,name):
 def test(browser,engine,width,height):
  ctx=browser.new_context(viewport={'width':width,'height':height},has_touch=width<760,is_mobile=width<760)
  install(ctx);p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
- p.goto(base);p.wait_for_selector('.today-hero');no_overflow(p);assert p.locator('.today-cta').is_visible();screenshot(p,f'{engine}-{width}-home.png')
+ p.goto(base);p.wait_for_selector('.today-hero');assert p.locator('link[rel=apple-touch-icon]').count()==1;assert p.locator('link[rel=icon][type="image/svg+xml"]').count()==1;no_overflow(p);assert p.locator('.today-cta').is_visible();screenshot(p,f'{engine}-{width}-home.png')
  if width<760:
   old_bottom=p.locator('.sidebar').bounding_box()['y']+p.locator('.sidebar').bounding_box()['height']
   # Simulate the hosting provider's fixed frame; no real provider or user data.
@@ -82,7 +82,7 @@ def test(browser,engine,width,height):
  p.locator('.remove-exercise').last.click();p.locator('#workout-form button[type="submit"], #workout-form button.primary').last.click()
  p.wait_for_function("FM_RECORD.data.workouts.length===2");p.wait_for_function("document.body.dataset.view==='workouts'");assert p.locator('.workout-open').count()==2;assert p.locator('.workout-row [data-delete]').count()==0
  p.locator('#profile-btn').click();assert p.locator('#profile-form').is_visible();p.locator('#profile-form [name="weight"]').fill('71');p.locator('#profile-form button.primary').click();p.wait_for_function('FM_RECORD.data.profile.weight===71');p.wait_for_selector('dialog',state='hidden')
- p.locator('#profile-btn').click();p.locator('#logout').click();p.wait_for_selector('#login-form',state='visible');assert not p.locator('#nav').is_visible();screenshot(p,f'{engine}-{width}-login.png')
+ p.locator('#profile-btn').click();p.locator('#logout').click();p.wait_for_selector('#login-form',state='visible');assert p.locator('.auth-logo img.brand-avatar').is_visible();p.wait_for_function("document.querySelector('.auth-logo img.brand-avatar').complete && document.querySelector('.auth-logo img.brand-avatar').naturalWidth>0");assert not p.locator('#nav').is_visible();screenshot(p,f'{engine}-{width}-login.png')
  p.locator('[data-auth="register"]').click();assert p.locator('#register-form').is_visible();no_overflow(p)
  assert not errors,errors
  print('PASS',engine,width,'nav/home/recovery/search/favorite/program/calendar/coach/create/edit-modal/profile/logout/register',flush=True)
