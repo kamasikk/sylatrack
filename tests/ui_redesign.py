@@ -47,6 +47,19 @@ def test(browser,engine,width,height):
  ctx=browser.new_context(viewport={'width':width,'height':height},has_touch=width<760,is_mobile=width<760)
  install(ctx);p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto(base);p.wait_for_selector('.today-hero');no_overflow(p);assert p.locator('.today-cta').is_visible();screenshot(p,f'{engine}-{width}-home.png')
+ if width<760:
+  old_bottom=p.locator('.sidebar').bounding_box()['y']+p.locator('.sidebar').bounding_box()['height']
+  # Simulate the hosting provider's fixed frame; no real provider or user data.
+  p.evaluate('''()=>{const f=document.createElement('iframe');f.id='nl-badge-frame';f.title='Powered by Netlify';f.style.cssText='position:fixed;right:0;bottom:0;width:197px;height:64px;border:0;z-index:2147483647';f.srcdoc='<button>Powered by Netlify</button>';document.body.appendChild(f)}''')
+  p.wait_for_function("document.querySelector('.sidebar').getBoundingClientRect().bottom <= document.querySelector('#nl-badge-frame').getBoundingClientRect().top - 4")
+  for target in ['home','workouts','recovery','exercises','more']:
+   nav=p.locator('#nav [data-view="'+target+'"]'); assert nav.is_visible(); nav.click();p.wait_for_function("document.body.dataset.view==="+json.dumps(target))
+  no_overflow(p); screenshot(p,f'{engine}-{width}-with-badge.png')
+  p.evaluate("document.querySelector('#nl-badge-frame').style.display='none'")
+  p.wait_for_function("(previous)=>Math.abs(document.querySelector('.sidebar').getBoundingClientRect().bottom-previous)<2",arg=old_bottom)
+  p.evaluate("document.querySelector('#nl-badge-frame').remove()")
+  visit(p,'home')
+
  # Access all features in both mobile+desktop navigation; exercises search favorites and programs.
  visit(p,'workouts');p.locator('[data-workout="demo-1"]').click();p.wait_for_function("document.body.dataset.view==='detail'");assert p.locator('#edit-workout').is_visible();assert p.locator('.detail-delete').is_visible()
  p.locator('#edit-workout').click();assert p.locator('dialog').is_visible();p.locator('dialog [data-close]').click()
