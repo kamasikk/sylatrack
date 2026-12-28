@@ -8,7 +8,7 @@ const root = __dirname;
 const databasePath = process.env.FITMIND_DB_PATH ? path.resolve(process.env.FITMIND_DB_PATH) : path.join(root, 'fitmind-db.json');
 const sessions = new Map();
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
-const publicFiles = new Set(['index.html', 'app-fixed.js', 'recovery-engine.js', 'style.css', 'style-refinements.css']);
+const publicFiles = new Set(['index.html', 'app-fixed.js', 'recovery-engine.js', 'style.css', 'style-refinements.css', 'style-mobile-v2.css', 'bootstrap.js']);
 const coachDailyLimit = Math.max(1, Math.min(20, Number(process.env.COACH_DAILY_LIMIT) || 3));
 const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
